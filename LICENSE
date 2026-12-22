@@ -22,5 +22,5 @@ SOFTWARE.
 
 Note: the model weights (including the quantized files lfm3_zp4g64.safetensors
 and lfm3_fp8.safetensors) are derived from LiquidAI LFM3-1.7B and are subject
-to the LFM Open License v1.0 (see LICENSE-LFM-OPEN-v1.0) and the base model
+to the LFM Open License v1.0 (see licenses/LFM-OPEN-v1.0.txt) and the base model
 terms at https://huggingface.co/LiquidAI/LFM3-1.7B.

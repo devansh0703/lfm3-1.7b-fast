@@ -4,7 +4,7 @@
 [![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Weights-lfm3--1.7b--fast-ffd21e)](https://huggingface.co/devansh0703/lfm3-1.7b-fast)
 [![Base model](https://img.shields.io/badge/Base%20model-LiquidAI%2FLFM3--1.7B-blue)](https://huggingface.co/LiquidAI/LFM3-1.7B)
 [![Code license](https://img.shields.io/badge/Code%20license-MIT-green)](LICENSE)
-[![Weights license](https://img.shields.io/badge/Weights%20license-LFM%20Open%20v1.0-orange)](LICENSE-LFM-OPEN-v1.0)
+[![Weights license](https://img.shields.io/badge/Weights%20license-LFM%20Open%20v1.0-orange)](licenses/LFM-OPEN-v1.0.txt)
 
 A custom CUDA inference engine for LiquidAI **LFM3-1.7B** (hybrid short-conv + attention model),
 built for a laptop GPU (RTX 4060 Laptop, 8 GB). It replaces the whole forward pass with
@@ -201,7 +201,7 @@ Held-out text (890 tokens, same text for all rows, see `eval_data.py`):
 ├── results/                   # benchmark JSON outputs
 ├── experiments/               # historical experiments (not needed to run the engine)
 ├── LICENSE                    # MIT (code)
-└── LICENSE-LFM-OPEN-v1.0      # LFM Open License v1.0 (model weights)
+└── licenses/LFM-OPEN-v1.0.txt # LFM Open License v1.0 (model weights)
 ```
 
 ## Quantized weights
@@ -227,7 +227,7 @@ Both files are quantized directly from the original LiquidAI bf16 checkpoint.
 ## License
 
 - Engine code: [MIT](LICENSE).
-- Quantized weights and derivatives of LFM3-1.7B: [LFM Open License v1.0](LICENSE-LFM-OPEN-v1.0),
+- Quantized weights and derivatives of LFM3-1.7B: [LFM Open License v1.0](licenses/LFM-OPEN-v1.0.txt),
   following the base model [LiquidAI/LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B).
 
 ## Citation
