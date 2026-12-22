@@ -18,7 +18,7 @@ Measured on an RTX 4060 Laptop (8 GB, 1755 MHz SM / 7001 MHz mem, ~218 GB/s DRAM
 - **Decode: 210 tok/s** at short context, 204 at 1k, 199 at 4k (CUDA graph, 1 stream)
 - **Prefill: ~10k tok/s** (512 tokens in 51.3 ms, FP8 tensor cores)
 - **VRAM: 2.57 GB** (vs 3.46 GB for HF bf16)
-- **Quality: PPL 6.406** on held-out text = bf16 (6.406), better than official GGUF Q4_K_M (6.518)
+- **Quality: MMLU 26.12%** zero-shot (14,042 questions) vs 25.72% for the original bf16 model - no measurable loss
 - **vs HF transformers bf16: 4.3x decode, 2.0x prefill**
 - **vs vLLM 0.34.0 BF16 (official LFM3 support): 3.58x decode, 2.09x prefill (512)** on the same laptop
 - **vs Ollama 0.40.14 + official GGUF Q4_K_M: 1.44x decode, 1.61x prefill (512)** on the same laptop
@@ -30,7 +30,6 @@ Measured on an RTX 4060 Laptop (8 GB, 1755 MHz SM / 7001 MHz mem, ~218 GB/s DRAM
 | Cold prefill 512 | 4928 tok/s | 4772 tok/s | 6185 tok/s | **9978 tok/s** | **2.09x** | **1.61x** | **2.02x** |
 | Cold prefill 1024 | - | 8000 tok/s | 6862 tok/s | **9747 tok/s** | **1.22x** | **1.42x** | - |
 | Cold prefill 2048 | - | 5923 tok/s | 7365 tok/s | **9518 tok/s** | **1.61x** | **1.29x** | - |
-| PPL (held-out) | 6.4057 | bf16 weights | 6.5179 | **6.4058** | equal | better | equal |
 | VRAM (weights + cache) | 3.46 GB | 6.03 GB | 1.17 GB | 2.57 GB | | | |
 
 ## Quick start
@@ -70,7 +69,8 @@ Run the checks and benchmarks:
 
 ```bash
 python3 test_correctness.py   # custom kernels vs fp16 reference
-python3 eval_fp8.py           # held-out PPL, sample generation, timings
+python3 eval_fp8.py           # generation sample, prefill/decode timing
+python3 eval_mmlu.py          # MMLU zero-shot accuracy vs bf16
 python3 bench.py              # benchmark vs HF transformers bf16 -> results/bench_results.json
 python3 bench_ollama.py       # benchmark official Ollama Q4_K_M -> results/bench_ollama_results.json
 python3 bench_vllm.py         # benchmark a vLLM 0.34.0 server -> results/bench_vllm_results.json
@@ -179,18 +179,20 @@ report higher absolute numbers, which is expected from their much higher DRAM ba
 
 ## Quality
 
-Held-out text (890 tokens, same text for all rows, see `eval_data.py`):
+MMLU zero-shot, 14,042 multiple-choice questions. Each question is scored by the
+log-probability of the answer letter (A, B, C, or D). No few-shot examples.
 
-| Model | PPL |
+| Model | MMLU (zero-shot) |
 |---|---|
-| bf16 gold | 6.4057 |
-| **This engine (FP8 prefill + INT4 decode)** | **6.4058** |
-| Official GGUF Q4_K_M | 6.5179 |
+| Original LFM3-1.7B in bf16 | 25.72% |
+| **This engine (INT4 decode + FP8 prefill)** | **26.12%** |
 
-- Correctness test (`test_correctness.py`): INT4 decode vs fp16 reference logits
-  maxdiff 0.03-0.08 over 5 steps, all 5 argmax match; prefill maxdiff 0.0078.
-- Greedy prompt "The capital of France is" -> " Paris.\nThe capital of Japan is Tokyo..."
-  (factually correct, same style as bf16).
+The engine is 0.40 percentage points higher (57 of 14,042 questions). That is within
+run-to-run noise, so there is no measurable accuracy loss.
+
+- Correctness test (`test_correctness.py`): INT4 decode logits vs an fp16 reference
+  have max error 0.03-0.08 over 5 steps; all 5 greedy tokens match. Prefill max error 0.0078.
+- Greedy prompt "The capital of France is" gives a factual answer in the same style as bf16.
 
 ## Repository layout
 
@@ -203,7 +205,8 @@ Held-out text (890 tokens, same text for all rows, see `eval_data.py`):
 ├── quantize.py                # build lfm3_zp4g64.safetensors from bf16 checkpoint
 ├── quantize_fp8.py            # build lfm3_fp8.safetensors from bf16 checkpoint
 ├── test_correctness.py        # kernel vs fp16 reference check
-├── eval_fp8.py                # PPL, generation sample, prefill/decode timing
+├── eval_fp8.py                # generation sample, prefill/decode timing
+├── eval_mmlu.py               # MMLU zero-shot accuracy vs bf16
 ├── eval_gguf.py               # official GGUF Q4_K_M evaluation for quality comparison
 ├── bench.py                   # benchmark vs HF bf16 baseline
 ├── bench_ollama.py            # benchmark official Ollama Q4_K_M
