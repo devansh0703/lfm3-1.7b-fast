@@ -1,0 +1,51 @@
+{
+  "hf_bf16": {
+    "load_s": 5.221930550997058,
+    "vram_gb": 3.457610752,
+    "decode_tps": 49.10189383206264,
+    "prefill_tps": 4928.017393180614,
+    "prefill_ms": 103.89573720021872,
+    "gen": " Paris.\n\nThe capital of Japan is Tokyo.\n\nThe capital of Australia is Canberra"
+  },
+  "prefill_128": {
+    "tps": 8254.061030533447,
+    "ms": 15.507517999503762
+  },
+  "prefill_512": {
+    "tps": 9937.12466808303,
+    "ms": 51.52395859986427
+  },
+  "prefill_1024": {
+    "tps": 9741.26031107029,
+    "ms": 105.11986819983576
+  },
+  "prefill_2048": {
+    "tps": 9507.211005071302,
+    "ms": 215.4154356001527
+  },
+  "decode_ctx_6": {
+    "tps": 209.66714764443427,
+    "us": 4769.464416503906
+  },
+  "decode_ctx_512": {
+    "tps": 206.24318669892574,
+    "us": 4848.64501953125
+  },
+  "decode_ctx_1024": {
+    "tps": 203.56951136545703,
+    "us": 4912.326965332031
+  },
+  "decode_ctx_4096": {
+    "tps": 198.62154176941075,
+    "us": 5034.700622558594
+  },
+  "gen_engine": {
+    "prefill_tok_s": 465.97254161777005,
+    "decode_tok_s": 210.28169557766856,
+    "text": ".\nThe capital of Japan is Tokyo.\nThe capital of Canada is Ottawa.\nThe capital of Australia is Canberra.\nThe capital of the United States is Washington, D.C.\nThe capital of the United Kingdom is London.\nThe capital of Germany is Berlin.\nThe capital of Italy is Rome.\nThe capital of Spain is Madrid.\nThe capital of Russia is Moscow.\nThe capital of France is Paris.\nThe capital of the United States is Washington, D.C.\nThe capital of the United Kingdom is London.\nThe capital of Germany is Berlin.\nThe capital of Italy is Rome.\nThe capital of Spain is Madrid.\nThe capital of Canada is Ottawa.\n"
+  },
+  "engine": {
+    "load_s": 2.7567491689987946,
+    "vram_gb": 2.574839808
+  }
+}

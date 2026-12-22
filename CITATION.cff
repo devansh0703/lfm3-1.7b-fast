@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this engine or the quantized weights, please cite:"
+title: "LFM3-1.7B Fast CUDA Engine"
+abstract: >-
+  Custom CUDA inference engine for LiquidAI LFM3-1.7B on consumer GPUs:
+  zero-point INT4 W4A16 decode with fused kernels and CUDA graphs,
+  plus FP8 tensor-core prefill.
+type: software
+authors:
+  - name: "devansh0703"
+repository-code: "https://github.com/devansh0703/lfm3-1.7b-fast"
+url: "https://huggingface.co/devansh0703/lfm3-1.7b-fast"
+license: MIT
+keywords:
+  - lfm3
+  - cuda
+  - llm-inference
+  - quantization
+  - int4
+  - fp8

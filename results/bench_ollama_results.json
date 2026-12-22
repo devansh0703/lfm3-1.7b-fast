@@ -1,0 +1,9 @@
+{
+  "vram_bytes": 1168900095,
+  "gen_text": "We need to answer the question: \"The capital of France is\". This is a straightforward factual question. The capital of France is Paris. So I'll just state that clearly. No need for extra complexity.</think>The capital of France is **Paris**. It is located in the north-central part of the country and is known for its art, culture, fashion, and cuisine.",
+  "decode_short": 146.05982117780977,
+  "prefill_512": 6185.109177079018,
+  "prefill_1024": 6861.73807823065,
+  "prefill_2048": 7365.3395783565975,
+  "decode_ctx_1024": 142.9554247116321
+}

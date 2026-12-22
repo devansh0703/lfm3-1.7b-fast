@@ -1,0 +1,22 @@
+# Build artifacts
+build/
+build_bw/
+__pycache__/
+*.so
+*.o
+*.ninja
+.pytest_cache/
+
+# Downloaded/quantized weights (hosted on Hugging Face)
+*.safetensors
+*.gguf
+*.bin
+gguf/
+weights/
+.hf/
+
+# Local logs / temp
+*.log
+.freebuff/
+.DS_Store
+ref_outputs.json
