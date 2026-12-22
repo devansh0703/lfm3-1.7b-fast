@@ -16,21 +16,22 @@ greedy decoding, no server.
 Measured on an RTX 4060 Laptop (8 GB, 1755 MHz SM / 7001 MHz mem, ~218 GB/s DRAM):
 
 - **Decode: 210 tok/s** at short context, 204 at 1k, 199 at 4k (CUDA graph, 1 stream)
-- **Prefill: ~9.9k tok/s** (512 tokens in 51.5 ms, FP8 tensor cores)
+- **Prefill: ~10k tok/s** (512 tokens in 51.3 ms, FP8 tensor cores)
 - **VRAM: 2.57 GB** (vs 3.46 GB for HF bf16)
 - **Quality: PPL 6.406** on held-out text = bf16 (6.406), better than official GGUF Q4_K_M (6.518)
 - **vs HF transformers bf16: 4.3x decode, 2.0x prefill**
+- **vs vLLM 0.34.0 BF16 (official LFM3 support): 3.58x decode, 2.09x prefill (512)** on the same laptop
 - **vs Ollama 0.40.14 + official GGUF Q4_K_M: 1.44x decode, 1.61x prefill (512)** on the same laptop
 
-| Metric | HF bf16 | Ollama Q4_K_M | **Custom engine** | vs Ollama | vs HF |
-|---|---|---|---|---|---|
-| Decode, short ctx | 49.1 tok/s | 146.1 tok/s | **209.7 tok/s** | **1.44x** | **4.27x** |
-| Decode, 1k ctx | - | 143.0 tok/s | **203.6 tok/s** | **1.42x** | - |
-| Cold prefill 512 | 4928 tok/s | 6185 tok/s | **9937 tok/s** | **1.61x** | **2.02x** |
-| Cold prefill 1024 | - | 6862 tok/s | **9741 tok/s** | **1.42x** | - |
-| Cold prefill 2048 | - | 7365 tok/s | **9507 tok/s** | **1.29x** | - |
-| PPL (held-out) | 6.4057 | 6.5179 | **6.4058** | better | equal |
-| VRAM | 3.46 GB | 1.17 GB | 2.57 GB | | |
+| Metric | HF bf16 | vLLM 0.34 BF16 | Ollama Q4_K_M | **Custom engine** | vs vLLM | vs Ollama | vs HF |
+|---|---|---|---|---|---|---|---|
+| Decode, short ctx | 49.1 tok/s | 58.6 tok/s | 146.1 tok/s | **209.7 tok/s** | **3.58x** | **1.44x** | **4.27x** |
+| Decode, 1k ctx | - | 58.2 tok/s | 143.0 tok/s | **203.6 tok/s** | **3.50x** | **1.42x** | - |
+| Cold prefill 512 | 4928 tok/s | 4772 tok/s | 6185 tok/s | **9978 tok/s** | **2.09x** | **1.61x** | **2.02x** |
+| Cold prefill 1024 | - | 8000 tok/s | 6862 tok/s | **9747 tok/s** | **1.22x** | **1.42x** | - |
+| Cold prefill 2048 | - | 5923 tok/s | 7365 tok/s | **9518 tok/s** | **1.61x** | **1.29x** | - |
+| PPL (held-out) | 6.4057 | bf16 weights | 6.5179 | **6.4058** | equal | better | equal |
+| VRAM (weights + cache) | 3.46 GB | 6.03 GB | 1.17 GB | 2.57 GB | | | |
 
 ## Quick start
 
@@ -72,6 +73,7 @@ python3 test_correctness.py   # custom kernels vs fp16 reference
 python3 eval_fp8.py           # held-out PPL, sample generation, timings
 python3 bench.py              # benchmark vs HF transformers bf16 -> results/bench_results.json
 python3 bench_ollama.py       # benchmark official Ollama Q4_K_M -> results/bench_ollama_results.json
+python3 bench_vllm.py         # benchmark a vLLM 0.34.0 server -> results/bench_vllm_results.json
 python3 quantize.py 64        # rebuild INT4 file from the bf16 checkpoint (group size 64)
 python3 quantize_fp8.py       # rebuild FP8 file from the bf16 checkpoint
 ```
@@ -121,6 +123,7 @@ Benchmark details and raw JSON files are in [`results/`](results/):
 
 - [`results/bench_results.json`](results/bench_results.json) - HF bf16 baseline vs custom engine
 - [`results/bench_ollama_results.json`](results/bench_ollama_results.json) - official Ollama Q4_K_M
+- [`results/bench_vllm_results.json`](results/bench_vllm_results.json) - official vLLM 0.34.0 BF16
 
 Engine speed by context / prompt length (`python3 bench.py`, GPU free):
 
@@ -128,23 +131,29 @@ Engine speed by context / prompt length (`python3 bench.py`, GPU free):
 |---|---|---|---|
 | Decode @ short ctx | 49.1 tok/s | **209.7 tok/s** | 4.3x |
 | Decode @ 512 / 1024 / 4096 ctx | - | 206.2 / 203.6 / 198.6 tok/s | |
-| Prefill 128 / 512 / 1024 / 2048 | - | 8254 / **9937** / 9741 / 9507 tok/s | |
-| Prefill 512 (HF comparison) | 4928 tok/s (104 ms) | 9937 tok/s (51.5 ms) | 2.0x |
-| Load time | 5.2 s | 2.8 s (incl. graph) | |
+| Prefill 128 / 512 / 1024 / 2048 | - | 8361 / **9978** / 9747 / 9518 tok/s | |
+| Prefill 512 (HF comparison) | 4928 tok/s (104 ms) | 9978 tok/s (51.3 ms) | 2.0x |
+| Load time | 5.2 s | 2.2 s (incl. graph) | |
 | VRAM | 3.46 GB | 2.57 GB | |
 | Weights on disk | 3.46 GB bf16 | 0.93 GB int4 + 1.47 GB fp8 | |
 
 ### Official engines on this laptop
+
+**vLLM 0.34.0** (native LFM3 support, `Lfm3ForCausalLM`) was run as the Liquid AI docs say,
+with BF16 weights, single stream, `--max-model-len 4096 --gpu-memory-utilization 0.8
+--enforce-eager --max-num-seqs 1`. Server VRAM was 6.03 GB and the KV cache held 77,721 tokens.
+Measured with `bench_vllm.py` (streaming, token-id prompts, `ignore_eos`): 58.6 tok/s decode
+at short context, 58.2 at 1k, cold prefill 4772 / 8000 / 5923 tok/s at 512 / 1024 / 2048.
+These are actual vLLM numbers, not estimates. Note: vLLM 0.33.0 does **not** support LFM3
+(only Lfm2); the model card requires 0.34.0. On this machine the FlashInfer sampler JIT
+failed to link, so the server was started with `VLLM_USE_FLASHINFER_SAMPLER=0` (sampling
+falls back to the standard path; speed effect is negligible for greedy decode).
 
 Ollama 0.40.14 with the official LiquidAI **LFM3-1.7B-GGUF Q4_K_M** (1.10 GB, imported with
 `ollama create lfm3-q4km -f Modelfile`; `/api/ps` shows `size_vram=1.17 GB`, fully on GPU).
 Ollama prefill numbers are cold (distinct prompt prefixes, `prompt_eval_cached_count=0`);
 with a matching prefix Ollama reuses its cache and reports much higher numbers.
 
-- **vLLM 0.33.0 cannot run LFM3-1.7B here.** Its model registry has only `Lfm2ForCausalLM`
-  and `Lfm2MoeForCausalLM` (no LFM3). Forcing `model_impl="transformers"` fails in vLLM's
-  model loader with: `ValueError: Layer 0 (conv) does not dispatch through the Transformers
-  attention interface and vLLM has no other way to handle it.`
 - No other local engines (llama.cpp CLI, SGLang, TensorRT-LLM) were installed; Ollama's
   built-in llama.cpp runtime is the local llama.cpp result.
 
@@ -162,8 +171,8 @@ with a matching prefix Ollama reuses its cache and reports much higher numbers.
 | RTX 5090, llama.cpp Q4_K_M | 757 | 48970 |
 | **This engine, RTX 4060 Laptop** | **210** | **9937** |
 
-So on the same laptop GPU it is ~6x faster than llama.cpp BF16 decode and ~2.5x faster
-than SGLang FP8 single stream; it is faster than every published Q4_K_M/BF16 result on
+So on the same laptop GPU it is ~3.6x faster than vLLM 0.34.0 BF16 decode, ~6x faster than
+llama.cpp BF16 decode and ~2.5x faster than SGLang FP8 single stream; it is faster than every published Q4_K_M/BF16 result on
 8 GB laptop-class and mid-range GPUs (RTX 4050 Laptop, RX 5700 XT, RTX 3060) and above
 the bandwidth estimate for an RTX 4060. Only large desktop GPUs (RTX 3090 Ti/5090)
 report higher absolute numbers, which is expected from their much higher DRAM bandwidth.
@@ -198,6 +207,7 @@ Held-out text (890 tokens, same text for all rows, see `eval_data.py`):
 ├── eval_gguf.py               # official GGUF Q4_K_M evaluation for quality comparison
 ├── bench.py                   # benchmark vs HF bf16 baseline
 ├── bench_ollama.py            # benchmark official Ollama Q4_K_M
+├── bench_vllm.py              # benchmark official vLLM 0.34.0 BF16
 ├── results/                   # benchmark JSON outputs
 ├── experiments/               # historical experiments (not needed to run the engine)
 ├── LICENSE                    # MIT (code)

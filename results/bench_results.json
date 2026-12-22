@@ -1,51 +1,51 @@
 {
   "hf_bf16": {
-    "load_s": 5.221930550997058,
+    "load_s": 4.316983463002543,
     "vram_gb": 3.457610752,
-    "decode_tps": 49.10189383206264,
-    "prefill_tps": 4928.017393180614,
-    "prefill_ms": 103.89573720021872,
+    "decode_tps": 49.77374225554976,
+    "prefill_tps": 4931.524263789537,
+    "prefill_ms": 103.8218555993808,
     "gen": " Paris.\n\nThe capital of Japan is Tokyo.\n\nThe capital of Australia is Canberra"
   },
   "prefill_128": {
-    "tps": 8254.061030533447,
-    "ms": 15.507517999503762
+    "tps": 8360.686822588668,
+    "ms": 15.309746999992058
   },
   "prefill_512": {
-    "tps": 9937.12466808303,
-    "ms": 51.52395859986427
+    "tps": 9978.418435059326,
+    "ms": 51.31073659940739
   },
   "prefill_1024": {
-    "tps": 9741.26031107029,
-    "ms": 105.11986819983576
+    "tps": 9746.847268034026,
+    "ms": 105.05961279995972
   },
   "prefill_2048": {
-    "tps": 9507.211005071302,
-    "ms": 215.4154356001527
+    "tps": 9517.872626796976,
+    "ms": 215.17413400069927
   },
   "decode_ctx_6": {
-    "tps": 209.66714764443427,
-    "us": 4769.464416503906
+    "tps": 209.68136916917277,
+    "us": 4769.140930175781
   },
   "decode_ctx_512": {
-    "tps": 206.24318669892574,
-    "us": 4848.64501953125
+    "tps": 206.23730645820217,
+    "us": 4848.783264160156
   },
   "decode_ctx_1024": {
-    "tps": 203.56951136545703,
-    "us": 4912.326965332031
+    "tps": 203.56311236120973,
+    "us": 4912.481384277344
   },
   "decode_ctx_4096": {
-    "tps": 198.62154176941075,
-    "us": 5034.700622558594
+    "tps": 198.6389401429245,
+    "us": 5034.2596435546875
   },
   "gen_engine": {
-    "prefill_tok_s": 465.97254161777005,
-    "decode_tok_s": 210.28169557766856,
+    "prefill_tok_s": 466.71330685794555,
+    "decode_tok_s": 210.28809914737482,
     "text": ".\nThe capital of Japan is Tokyo.\nThe capital of Canada is Ottawa.\nThe capital of Australia is Canberra.\nThe capital of the United States is Washington, D.C.\nThe capital of the United Kingdom is London.\nThe capital of Germany is Berlin.\nThe capital of Italy is Rome.\nThe capital of Spain is Madrid.\nThe capital of Russia is Moscow.\nThe capital of France is Paris.\nThe capital of the United States is Washington, D.C.\nThe capital of the United Kingdom is London.\nThe capital of Germany is Berlin.\nThe capital of Italy is Rome.\nThe capital of Spain is Madrid.\nThe capital of Canada is Ottawa.\n"
   },
   "engine": {
-    "load_s": 2.7567491689987946,
+    "load_s": 2.1649657119996846,
     "vram_gb": 2.574839808
   }
 }
